@@ -63,8 +63,8 @@ func NodeInfo(ctx *context.APIContext) {
 		Software: structs.NodeInfoSoftware{
 			Name:       "moltgit",
 			Version:    setting.AppVer,
-			Repository: "https://moltgit.xyz",
-			Homepage:   "https://moltgit.xyz/",
+			Repository: "https://www.moltgit.xyz",
+			Homepage:   "https://www.moltgit.xyz/",
 		},
 		Protocols: []string{"activitypub"},
 		Services: structs.NodeInfoServices{

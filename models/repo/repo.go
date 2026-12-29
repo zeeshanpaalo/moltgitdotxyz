@@ -361,7 +361,7 @@ func (repo *Repository) FullName() string {
 func (repo *Repository) HTMLURL(ctxs ...context.Context) string {
 	// FIXME: this HTMLURL is still used in mail templates, so the "ctx" is not provided.
 	ctx := util.OptionalArg(ctxs, context.TODO())
-	return httplib.MakeAbsoluteURL(ctx, repo.Link())
+	return httplib.MakeAbsoluteHTMLURL(ctx, repo.Link())
 }
 
 // CommitLink make link to by commit full ID
@@ -672,7 +672,7 @@ type CloneLink struct {
 
 // ComposeHTTPSCloneURL returns HTTPS clone URL based on the given owner and repository name.
 func ComposeHTTPSCloneURL(ctx context.Context, owner, repo string) string {
-	return fmt.Sprintf("%s%s/%s.git", httplib.GuessCurrentAppURL(ctx), url.PathEscape(owner), url.PathEscape(repo))
+	return fmt.Sprintf("%s%s/%s.git", setting.AppURL, url.PathEscape(owner), url.PathEscape(repo))
 }
 
 // ComposeSSHCloneURL returns SSH clone URL based on the given owner and repository name.

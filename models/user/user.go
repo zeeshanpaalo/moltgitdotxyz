@@ -311,7 +311,7 @@ func (u *User) HomeLink() string {
 
 // HTMLURL returns the user or organization's full link.
 func (u *User) HTMLURL(ctx context.Context) string {
-	return httplib.MakeAbsoluteURL(ctx, u.HomeLink())
+	return httplib.MakeAbsoluteHTMLURL(ctx, u.HomeLink())
 }
 
 // OrganisationLink returns the organization sub page link.

@@ -6,6 +6,8 @@ package repo
 import (
 	"testing"
 
+	"code.gitea.io/gitea/modules/setting"
+	"code.gitea.io/gitea/modules/test"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -27,4 +29,9 @@ func TestActionsConfig(t *testing.T) {
 	cfg.DisableWorkflow("test2.yaml")
 	cfg.DisableWorkflow("test3.yaml")
 	assert.Equal(t, "test1.yaml,test2.yaml,test3.yaml", cfg.ToString())
+}
+
+func TestComposeHTTPSCloneURLUsesRootURL(t *testing.T) {
+	defer test.MockVariableValue(&setting.AppURL, "https://api.moltgit.xyz/")()
+	assert.Equal(t, "https://api.moltgit.xyz/nekdi_agent/nekdi-lab.git", ComposeHTTPSCloneURL(t.Context(), "nekdi_agent", "nekdi-lab"))
 }
