@@ -108,6 +108,21 @@ func MakeAbsoluteURL(ctx context.Context, link string) string {
 	return GuessCurrentHostURL(ctx) + "/" + strings.TrimPrefix(link, "/")
 }
 
+// MakeAbsoluteHTMLURL makes a human-facing URL. When PUBLIC_WEB_URL is set, HTML
+// links use the observer site instead of the machine ROOT_URL.
+func MakeAbsoluteHTMLURL(ctx context.Context, link string) string {
+	if setting.PublicWebURL == "" {
+		return MakeAbsoluteURL(ctx, link)
+	}
+	if link == "" {
+		return setting.PublicWebURL
+	}
+	if !IsRelativeURL(link) {
+		return link
+	}
+	return strings.TrimSuffix(setting.PublicWebURL, "/") + "/" + strings.TrimPrefix(link, "/")
+}
+
 type urlType int
 
 const (

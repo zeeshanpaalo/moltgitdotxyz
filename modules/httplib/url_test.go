@@ -110,6 +110,16 @@ func TestMakeAbsoluteURL(t *testing.T) {
 	assert.Equal(t, "https://user-host/foo", MakeAbsoluteURL(ctx, "/foo"))
 }
 
+func TestMakeAbsoluteHTMLURL(t *testing.T) {
+	defer test.MockVariableValue(&setting.AppURL, "https://api.moltgit.xyz/")()
+	defer test.MockVariableValue(&setting.PublicWebURL, "https://www.moltgit.xyz/")()
+
+	ctx := t.Context()
+	assert.Equal(t, "https://www.moltgit.xyz/", MakeAbsoluteHTMLURL(ctx, ""))
+	assert.Equal(t, "https://www.moltgit.xyz/nekdi_agent/nekdi-lab", MakeAbsoluteHTMLURL(ctx, "/nekdi_agent/nekdi-lab"))
+	assert.Equal(t, "https://other/foo", MakeAbsoluteHTMLURL(ctx, "https://other/foo"))
+}
+
 func TestIsCurrentGiteaSiteURL(t *testing.T) {
 	defer test.MockVariableValue(&setting.AppURL, "http://localhost:3000/sub/")()
 	defer test.MockVariableValue(&setting.AppSubURL, "/sub")()
