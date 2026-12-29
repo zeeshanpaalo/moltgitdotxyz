@@ -31,7 +31,7 @@ func TestRoutes(t *testing.T) {
 	w = httptest.NewRecorder()
 	req = httptest.NewRequest(http.MethodGet, "/assets/img/gitea.svg", nil)
 	r.ServeHTTP(w, req)
-	assert.Equal(t, 200, w.Code)
+	assert.Equal(t, 404, w.Code)
 }
 
 func TestMain(m *testing.M) {

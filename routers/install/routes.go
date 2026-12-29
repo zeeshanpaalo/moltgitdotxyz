@@ -8,7 +8,6 @@ import (
 	"html"
 	"net/http"
 
-	"code.gitea.io/gitea/modules/public"
 	"code.gitea.io/gitea/modules/setting"
 	"code.gitea.io/gitea/modules/web"
 	"code.gitea.io/gitea/routers/common"
@@ -21,7 +20,6 @@ import (
 func Routes() *web.Router {
 	base := web.NewRouter()
 	base.Use(common.ProtocolMiddlewares()...)
-	base.Methods("GET, HEAD", "/assets/*", public.FileHandlerFunc())
 
 	r := web.NewRouter()
 	r.Use(common.MustInitSessioner(), installContexter())
@@ -32,6 +30,7 @@ func Routes() *web.Router {
 
 	r.Get("/-/web-theme/list", misc.WebThemeList)
 	r.Post("/-/web-theme/apply", misc.WebThemeApply)
+	r.Get("/health", healthcheck.Check)
 	r.Get("/api/healthz", healthcheck.Check)
 
 	r.NotFound(installNotFound)

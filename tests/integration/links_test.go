@@ -67,8 +67,8 @@ func testLinksRedirectsNoLogin(t *testing.T) {
 		{"/user2/repo1/src/branch/master/directory/file.txt?raw=1&other=2", "/user2/repo1/raw/branch/master/directory/file.txt"},
 		{"/user2/repo1/tree/a%2fb?a=1", "/user2/repo1/src/a%2fb?a=1"},
 		{"/user2/repo1/blob/123456/%20?a=1", "/user2/repo1/src/commit/123456/%20?a=1"},
-		{"/user/avatar/GhosT/-1", "/assets/img/avatar_default.png"},
-		{"/user/avatar/Gitea-ActionS/0", "/assets/img/avatar_default.png"},
+		{"/user/avatar/GhosT/-1", "/avatar-default.png"},
+		{"/user/avatar/Gitea-ActionS/0", "/avatar-default.png"},
 		{"/api/v1/swagger", "/api/swagger"},
 	}
 	for _, c := range redirects {

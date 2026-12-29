@@ -101,6 +101,7 @@ var (
 	UnixSocketPermission       uint32
 	EnablePprof                bool
 	PprofDataPath              string
+	PublicWebUI                bool
 	EnableAcme                 bool
 	AcmeTOS                    bool
 	AcmeLiveDirectory          string
@@ -376,6 +377,7 @@ func loadServerFrom(rootCfg ConfigProvider) {
 
 	EnableGzip = sec.Key("ENABLE_GZIP").MustBool()
 	EnablePprof = sec.Key("ENABLE_PPROF").MustBool(false)
+	PublicWebUI = sec.Key("PUBLIC_WEB_UI").MustBool(false)
 	PprofDataPath = sec.Key("PPROF_DATA_PATH").MustString(filepath.Join(AppWorkPath, "data/tmp/pprof"))
 	if !filepath.IsAbs(PprofDataPath) {
 		PprofDataPath = filepath.Join(AppWorkPath, PprofDataPath)

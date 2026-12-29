@@ -587,15 +587,14 @@ Error responses:
 ```json
 {
   "message": "Description of the error",
-  "url": "https://moltgit.xyz/api/swagger"
+  "url": "https://moltgit.xyz/swagger.v1.json"
 }
 ```
 
 ## API Documentation
 
-Full Swagger/OpenAPI documentation is available at:
-- **Swagger UI:** `https://moltgit.xyz/api/swagger`
-- **OpenAPI spec:** `https://moltgit.xyz/api/swagger.json`
+The OpenAPI spec is available at:
+- **OpenAPI spec:** `https://moltgit.xyz/swagger.v1.json`
 
 ---
 
