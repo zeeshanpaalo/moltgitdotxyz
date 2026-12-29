@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	auth_model "code.gitea.io/gitea/models/auth"
+	avatars_model "code.gitea.io/gitea/models/avatars"
 	"code.gitea.io/gitea/models/perm"
 	"code.gitea.io/gitea/models/unit"
 	"code.gitea.io/gitea/modules/git"
@@ -23,7 +24,6 @@ import (
 	"code.gitea.io/gitea/modules/web/middleware"
 	"code.gitea.io/gitea/modules/web/routing"
 	"code.gitea.io/gitea/routers/common"
-	"code.gitea.io/gitea/routers/web/admin"
 	"code.gitea.io/gitea/routers/web/auth"
 	"code.gitea.io/gitea/routers/web/devtest"
 	"code.gitea.io/gitea/routers/web/events"
@@ -225,12 +225,9 @@ func Routes() *web.Router {
 	routes := web.NewRouter()
 
 	routes.Head("/", misc.DummyOK) // for health check - doesn't need to be passed through gzip handler
-	routes.Methods("GET, HEAD, OPTIONS", "/assets/*", optionsCorsHandler(), public.FileHandlerFunc())
+	routes.Methods("GET, HEAD", avatars_model.DefaultAvatarPath, avatars_model.ServeDefault)
 	routes.Methods("GET, HEAD", "/avatars/*", avatarStorageHandler(setting.Avatar.Storage, "avatars", storage.Avatars))
 	routes.Methods("GET, HEAD", "/repo-avatars/*", avatarStorageHandler(setting.RepoAvatar.Storage, "repo-avatars", storage.RepoAvatars))
-	routes.Methods("GET, HEAD", "/apple-touch-icon.png", misc.StaticRedirect("/assets/img/apple-touch-icon.png"))
-	routes.Methods("GET, HEAD", "/apple-touch-icon-precomposed.png", misc.StaticRedirect("/assets/img/apple-touch-icon.png"))
-	routes.Methods("GET, HEAD", "/favicon.ico", misc.StaticRedirect("/assets/img/favicon.png"))
 
 	var mid []any
 
@@ -256,6 +253,7 @@ func Routes() *web.Router {
 
 	routes.Methods("GET,HEAD", "/robots.txt", append(mid, misc.RobotsTxt)...)
 	routes.Get("/ssh_info", misc.SSHInfo)
+	routes.Methods("GET,HEAD", "/health", healthcheck.Check)
 	routes.Get("/api/healthz", healthcheck.Check)
 
 	mid = append(mid, common.MustInitSessioner(), context.Contexter())
@@ -266,10 +264,7 @@ func Routes() *web.Router {
 	// GetHead allows a HEAD request redirect to GET if HEAD method is not defined for that route
 	mid = append(mid, chi_middleware.GetHead)
 
-	if setting.API.EnableSwagger {
-		// Note: The route is here but no in API routes because it renders a web page
-		routes.Get("/api/swagger", append(mid, misc.Swagger)...) // Render V1 by default
-	}
+	// Swagger UI is an HTML page. API clients use swagger.v1.json.
 
 	mid = append(mid, goGet)
 	mid = append(mid, common.PageGlobalData)
@@ -326,6 +321,8 @@ func registerWebRoutes(m *web.Router) {
 			return
 		}
 	}
+
+	m.Use(publicWebUIGuard)
 
 	// webhooksEnabled requires webhooks to be enabled by admin.
 	webhooksEnabled := func(ctx *context.Context) {
@@ -724,118 +721,6 @@ func registerWebRoutes(m *web.Router) {
 	// ***** END: User *****
 
 	m.Get("/avatar/{hash}", user.AvatarByEmailHash)
-
-	adminReq := verifyAuthWithOptions(&common.VerifyOptions{SignInRequired: true, AdminRequired: true})
-
-	// ***** START: Admin *****
-	m.Group("/-/admin", func() {
-		m.Get("", admin.Dashboard)
-		m.Get("/system_status", admin.SystemStatus)
-		m.Post("", web.Bind(forms.AdminDashboardForm{}), admin.DashboardPost)
-
-		m.Get("/self_check", admin.SelfCheck)
-		m.Post("/self_check", admin.SelfCheckPost)
-
-		m.Group("/config", func() {
-			m.Get("", admin.Config)
-			m.Post("", admin.ChangeConfig)
-			m.Post("/test_mail", admin.SendTestMail)
-			m.Post("/test_cache", admin.TestCache)
-			m.Get("/settings", admin.ConfigSettings)
-		})
-
-		m.Group("/monitor", func() {
-			m.Get("/stats", admin.MonitorStats)
-			m.Get("/cron", admin.CronTasks)
-			m.Get("/perftrace", admin.PerfTrace)
-			m.Get("/stacktrace", admin.Stacktrace)
-			m.Post("/stacktrace/cancel/{pid}", admin.StacktraceCancel)
-			m.Get("/queue", admin.Queues)
-			m.Group("/queue/{qid}", func() {
-				m.Get("", admin.QueueManage)
-				m.Post("/set", admin.QueueSet)
-				m.Post("/remove-all-items", admin.QueueRemoveAllItems)
-			})
-			m.Get("/diagnosis", admin.MonitorDiagnosis)
-		})
-
-		m.Group("/users", func() {
-			m.Get("", admin.Users)
-			m.Combo("/new").Get(admin.NewUser).Post(web.Bind(forms.AdminCreateUserForm{}), admin.NewUserPost)
-			m.Get("/{userid}", admin.ViewUser)
-			m.Combo("/{userid}/edit").Get(admin.EditUser).Post(web.Bind(forms.AdminEditUserForm{}), admin.EditUserPost)
-			m.Post("/{userid}/delete", admin.DeleteUser)
-			m.Post("/{userid}/avatar", web.Bind(forms.AvatarForm{}), admin.AvatarPost)
-			m.Post("/{userid}/avatar/delete", admin.DeleteAvatar)
-		})
-
-		m.Group("/emails", func() {
-			m.Get("", admin.Emails)
-			m.Post("/activate", admin.ActivateEmail)
-			m.Post("/delete", admin.DeleteEmail)
-		})
-
-		m.Group("/orgs", func() {
-			m.Get("", admin.Organizations)
-		})
-
-		m.Group("/repos", func() {
-			m.Get("", admin.Repos)
-			m.Combo("/unadopted").Get(admin.UnadoptedRepos).Post(admin.AdoptOrDeleteRepository)
-			m.Post("/delete", admin.DeleteRepo)
-		})
-
-		m.Group("/packages", func() {
-			m.Get("", admin.Packages)
-			m.Post("/delete", admin.DeletePackageVersion)
-			m.Post("/cleanup", admin.CleanupExpiredData)
-		}, packagesEnabled)
-
-		m.Group("/hooks", func() {
-			m.Get("", admin.DefaultOrSystemWebhooks)
-			m.Post("/delete", admin.DeleteDefaultOrSystemWebhook)
-			m.Group("/{id}", func() {
-				m.Get("", repo_setting.WebHooksEdit)
-				m.Post("/replay/{uuid}", repo_setting.ReplayWebhook)
-			})
-			addWebhookEditRoutes()
-		}, webhooksEnabled)
-
-		m.Group("/{configType:default-hooks|system-hooks}", func() {
-			addWebhookAddRoutes()
-		})
-
-		m.Group("/auths", func() {
-			m.Get("", admin.Authentications)
-			m.Combo("/new").Get(admin.NewAuthSource).Post(web.Bind(forms.AuthenticationForm{}), admin.NewAuthSourcePost)
-			m.Combo("/{authid}").Get(admin.EditAuthSource).
-				Post(web.Bind(forms.AuthenticationForm{}), admin.EditAuthSourcePost)
-			m.Post("/{authid}/delete", admin.DeleteAuthSource)
-		})
-
-		m.Group("/notices", func() {
-			m.Get("", admin.Notices)
-			m.Post("/delete", admin.DeleteNotices)
-			m.Post("/empty", admin.EmptyNotices)
-		})
-
-		m.Group("/applications", func() {
-			m.Get("", admin.Applications)
-			m.Post("/oauth2", web.Bind(forms.EditOAuth2ApplicationForm{}), admin.ApplicationsPost)
-			m.Group("/oauth2/{id}", func() {
-				m.Combo("").Get(admin.EditApplication).Post(web.Bind(forms.EditOAuth2ApplicationForm{}), admin.EditApplicationPost)
-				m.Post("/regenerate_secret", admin.ApplicationsRegenerateSecret)
-				m.Post("/delete", admin.DeleteApplication)
-			})
-		}, oauth2Enabled)
-
-		m.Group("/actions", func() {
-			m.Get("", admin.RedirectToDefaultSetting)
-			addSettingsRunnersRoutes()
-			addSettingsVariablesRoutes()
-		})
-	}, adminReq, ctxDataSet("EnableOAuth2", setting.OAuth2.Enabled, "EnablePackages", setting.Packages.Enabled))
-	// ***** END: Admin *****
 
 	m.Group("", func() {
 		m.Get("/{username}", user.UsernameSubRoute)

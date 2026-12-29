@@ -45,7 +45,7 @@ func TestSizedAvatarLink(t *testing.T) {
 
 	disableGravatar(t)
 	config.GetDynGetter().InvalidateCache()
-	assert.Equal(t, "/testsuburl/assets/img/avatar_default.png",
+	assert.Equal(t, "/testsuburl/avatar-default.png",
 		avatars_model.GenerateEmailAvatarFastLink(t.Context(), "gitea@example.com", 100))
 
 	enableGravatar(t)
