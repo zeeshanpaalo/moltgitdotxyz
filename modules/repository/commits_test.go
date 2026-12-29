@@ -127,7 +127,7 @@ func TestPushCommits_AvatarLink(t *testing.T) {
 		pushCommits.AvatarLink(t.Context(), "user2@example.com"))
 
 	assert.Equal(t,
-		"/assets/img/avatar_default.png",
+		"/avatar-default.png",
 		pushCommits.AvatarLink(t.Context(), "nonexistent@example.com"))
 }
 

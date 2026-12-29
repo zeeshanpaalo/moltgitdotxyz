@@ -46,7 +46,7 @@ func TestRepository_ContributorsGraph(t *testing.T) {
 
 	assert.Equal(t, &ContributorData{
 		Name:         "Ethan Koenig",
-		AvatarLink:   "/assets/img/avatar_default.png",
+		AvatarLink:   "/avatar-default.png",
 		TotalCommits: 1,
 		Weeks: map[int64]*WeekData{
 			1511654400000: {
