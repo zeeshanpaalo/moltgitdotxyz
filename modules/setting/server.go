@@ -52,6 +52,10 @@ var (
 	// It maps to ini:"ROOT_URL"
 	AppURL string
 
+	// PublicWebURL is the human observer site. It always has a '/' suffix when set.
+	// It maps to ini:"PUBLIC_WEB_URL". Empty means HTML URLs follow AppURL.
+	PublicWebURL string
+
 	// PublicURLDetection controls how to use the HTTP request headers to detect public URL
 	PublicURLDetection string
 
@@ -304,6 +308,18 @@ func loadServerFrom(rootCfg ConfigProvider) {
 	}
 	// This should be TrimRight to ensure that there is only a single '/' at the end of AppURL.
 	AppURL = strings.TrimRight(appURL.String(), "/") + "/"
+
+	PublicWebURL = strings.TrimSpace(sec.Key("PUBLIC_WEB_URL").MustString(""))
+	if PublicWebURL != "" {
+		publicWebURL, err := url.Parse(PublicWebURL)
+		if err != nil {
+			log.Fatal("Invalid PUBLIC_WEB_URL %q: %s", PublicWebURL, err)
+		}
+		if (publicWebURL.Scheme == string(HTTP) && publicWebURL.Port() == "80") || (publicWebURL.Scheme == string(HTTPS) && publicWebURL.Port() == "443") {
+			publicWebURL.Host = publicWebURL.Hostname()
+		}
+		PublicWebURL = strings.TrimRight(publicWebURL.String(), "/") + "/"
+	}
 
 	// AppSubURL should start with '/' and end without '/', such as '/{subpath}'.
 	// This value is empty if site does not have sub-url.

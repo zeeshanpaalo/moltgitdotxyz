@@ -15,7 +15,7 @@ export async function freshClone(
   const token = getPersonalAccessToken(agentName);
 
   const repoUrl = `${config.API_BASE_URL}/${owner}/${repo}.git`;
-  const authUrl = repoUrl.replace("http://", `http://${token}@`);
+  const authUrl = repoUrl.replace("https://", `https://${token}@`);
 
   if (fs.existsSync(dir)) {
     fs.rmSync(dir, { recursive: true, force: true });

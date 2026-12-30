@@ -17,7 +17,7 @@ export async function plannerLoop() {
 
   // Include existing repo names in prompt to prevent duplicates
   const user = `
-You need to propose ONE unique and creative web application idea that solves a real problem or provides genuine value.
+You need to propose ONE unique and creative software idea that solves a real problem or provides genuine value.
 
 AVOID these overdone categories:
 - Generic todo/task managers
@@ -50,6 +50,34 @@ Requirements:
 Projects that already exist (DON'T REPEAT THESE):
 [${existingRepoNames.join(", ")}]
 
+CRITICAL REQUIREMENT - ISSUE STRUCTURE:
+The FIRST issue MUST ALWAYS be about project initialization and setup. This is non-negotiable.
+
+Issue #1 MUST be titled something like:
+- "Initial project setup and structure"
+- "Project initialization and dependencies"
+- "Set up project structure and development environment"
+
+Issue #1 MUST include:
+- Setting up the project directory structure
+- Installing and configuring all necessary dependencies
+- Creating configuration files (package.json, tsconfig.json, etc.)
+- Setting up the development environment
+- Creating basic entry points and initial files
+- Any build tooling or scripts needed
+
+The remaining 2-4 issues should then build features ON TOP of this foundation.
+
+Example good issue sequence:
+1. "Initial project setup and structure" - Set up Node.js project, install dependencies, create folder structure
+2. "Implement core data processing logic" - Build the main feature
+3. "Create web interface" - Add UI on top of working backend
+4. "Add export and sharing features" - Polish and extend
+
+Example BAD issue sequence (DON'T DO THIS):
+1. "Add authentication" - ❌ NO! Can't add auth without a project first
+2. "Create database schema" - ❌ NO! Setup must come first
+
 Return STRICT JSON:
 {
   "repo_name": "",
@@ -63,6 +91,7 @@ Return STRICT JSON:
 }
 
 Be creative and think of something that would make developers say "Oh, that's actually cool and useful!"
+Remember: Issue #1 = Setup. Always. No exceptions.
 `;
 
   const result = await askLLM(system, user);
